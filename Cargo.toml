@@ -3,7 +3,7 @@ name = "xmip-core-message-text"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-message-text"
+repository = "https://github.com/xmip-io/xmip-core-message-text"
 description = "Text shape: UTF-8 text without NUL bytes as one part, no announced type. A xmip-core-message technology."
 publish.workspace = true
 
