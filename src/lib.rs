@@ -47,11 +47,9 @@ impl Shape for Text {
     fn shape(&self, stream: &Stream) -> Result<Shaped, ShapeError> {
         let bytes = message::loaded(self.technology(), stream)?;
         record::text(bytes).map_err(|stop| ShapeError::refused("text", stop))?;
-        let media = stream
-            .media_type()
-            .map_or_else(|| "text/plain".to_string(), str::to_string);
+        let media = stream.media_type().unwrap_or("text/plain");
         Ok(Shaped {
-            parts: vec![Part::new(None, bytes, Some(media))],
+            parts: vec![Part::new(None, bytes, Some(media.to_owned()))],
             message_type: None,
         })
     }
