@@ -23,8 +23,8 @@ pub struct Text;
 /// The media types a text claims. Any other `text/*` is a text too, but a
 /// shape claims by list and `choose` believes the list.
 const MEDIA_TYPES: &[&str] = &[
-    "text/plain",
-    "text/html",
+    codec::mime::PLAIN_TEXT,
+    codec::mime::HTML,
     "text/markdown",
     "text/css",
     "text/javascript",
@@ -47,7 +47,7 @@ impl Shape for Text {
     fn shape(&self, stream: &Stream) -> Result<Shaped, ShapeError> {
         let bytes = message::loaded(self.technology(), stream)?;
         record::text(bytes).map_err(|stop| ShapeError::refused("text", stop))?;
-        let media = stream.media_type().unwrap_or("text/plain");
+        let media = stream.media_type().unwrap_or(codec::mime::PLAIN_TEXT);
         Ok(Shaped {
             parts: vec![Part::new(None, bytes, Some(media.to_owned()))],
             message_type: None,
@@ -61,7 +61,11 @@ mod tests {
     use xcore::StreamId;
 
     fn stream(bytes: &[u8], media: Option<&str>) -> Stream {
-        Stream::new(StreamId::new(1), bytes.to_vec(), media.map(str::to_string))
+        Stream::new(
+            StreamId::new(1),
+            bytes.to_vec(),
+            media.map(xcore::Word::given),
+        )
     }
 
     #[test]
@@ -72,7 +76,10 @@ mod tests {
         assert_eq!(shaped.parts.len(), 1);
         assert_eq!(shaped.parts[0].name, None);
         assert_eq!(shaped.parts[0].bytes, "grüß dich\n".as_bytes());
-        assert_eq!(shaped.parts[0].media_type.as_deref(), Some("text/plain"));
+        assert_eq!(
+            shaped.parts[0].media_type.as_deref(),
+            Some(codec::mime::PLAIN_TEXT)
+        );
         assert_eq!(shaped.message_type, None);
 
         let html = Text
@@ -102,8 +109,8 @@ mod tests {
     #[test]
     fn the_shape_claims_plain_text_and_recognizes_utf8_without_nul() {
         assert_eq!(Text.technology(), "text");
-        assert!(Text.media_types().contains(&"text/plain"));
-        assert!(Text.media_types().contains(&"text/html"));
+        assert!(Text.media_types().contains(&codec::mime::PLAIN_TEXT));
+        assert!(Text.media_types().contains(&codec::mime::HTML));
         assert!(Text.recognizes(b"hello"));
         assert!(Text.recognizes("ünïcödé".as_bytes()));
         assert!(!Text.recognizes(b"\x80"));
