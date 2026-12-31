@@ -14,7 +14,7 @@
 
 use message::record;
 use message::{Part, Shape, ShapeError, Shaped};
-use stream::Stream;
+use stream::XmipStream;
 
 /// The text shape.
 #[derive(Clone, Copy, Debug, Default)]
@@ -44,7 +44,7 @@ impl Shape for Text {
         record::text(bytes).is_ok()
     }
 
-    fn shape(&self, stream: &Stream) -> Result<Shaped, ShapeError> {
+    fn shape(&self, stream: &XmipStream) -> Result<Shaped, ShapeError> {
         let bytes = message::loaded(self.technology(), stream)?;
         record::text(bytes).map_err(|stop| ShapeError::refused("text", stop))?;
         let media = stream.media_type().unwrap_or(codec::mime::PLAIN_TEXT);
@@ -58,11 +58,11 @@ impl Shape for Text {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use xcore::StreamId;
+    use xcore::XmipStreamId;
 
-    fn stream(bytes: &[u8], media: Option<&str>) -> Stream {
-        Stream::new(
-            StreamId::new(1),
+    fn stream(bytes: &[u8], media: Option<&str>) -> XmipStream {
+        XmipStream::new(
+            XmipStreamId::new(1),
             bytes.to_vec(),
             media.map(xcore::Word::given),
         )
@@ -130,7 +130,7 @@ mod tests {
             fn recognizes(&self, _: &[u8]) -> bool {
                 true
             }
-            fn shape(&self, stream: &Stream) -> Result<Shaped, ShapeError> {
+            fn shape(&self, stream: &XmipStream) -> Result<Shaped, ShapeError> {
                 Ok(Shaped {
                     parts: vec![Part::whole(self.technology(), stream)?],
                     message_type: None,
